@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>CFBundleIdentifier</key><string>local.jingqiao.MirrorKVM</string>
+<key>CFBundleName</key><string>镜桥 KVM</string>
+<key>CFBundleDisplayName</key><string>镜桥 KVM</string>
+<key>CFBundleExecutable</key><string>MirrorKVM</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleShortVersionString</key><string>1.8.1</string>
+<key>CFBundleVersion</key><string>16</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSCameraUsageDescription</key><string>使用 USB 采集卡实时显示目标电脑画面。画面仅在本机预览，不录制或上传。</string>
+<key>NSCameraUseContinuityCameraDeviceType</key><true/>
+</dict>
+</plist>

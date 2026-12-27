@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>左滑交接演示 · 镜桥 KVM</title>
+<style>
+:root{color-scheme:dark;--mint:#78ebc7;--ink:#09131f;--dim:#a5b6c9;--line:#24394b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 78% 0%,#10273a,transparent 50%),var(--ink);color:#eff8fb;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:30px 32px 54px}
+header,.row,.controls,.badge,.legend,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding-bottom:21px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.badge{color:var(--mint);font-weight:600;letter-spacing:.05em}
+.logo{width:30px;height:19px;border:1.5px solid;border-radius:5px;background:linear-gradient(90deg,transparent 43%,var(--mint) 43% 48%,transparent 48%)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:.01em;margin:22px 0 3px}
+h2{font-size:23px}
+p{color:var(--dim)}
+button,input{font:inherit;accent-color:var(--mint)}
+button{color:#e4f1f8;border:1px solid #355267;background:#14283b;border-radius:8px;padding:6px 15px;cursor:pointer;font-size:13px}
+button:hover,button[aria-pressed=true]{background:#183f44;color:var(--mint);border-color:#367d72}
+output,b{color:var(--mint)}
+kbd{border:1px solid #526678;border-radius:4px;padding:1px 6px;font-size:12px}
+#stage{display:grid;grid-template-columns:38% 62%;isolation:isolate;position:relative;border-radius:15px;overflow:hidden;height:clamp(218px,28vw,292px);border:1px solid #365266;margin:20px 0 13px;user-select:none;cursor:default}
+.pane{position:relative;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at bottom left,#234160,transparent 90%),#14253b}
+#win{background:linear-gradient(90deg,#6bdcb412,transparent 25%),linear-gradient(#92ebff09 1px,transparent 1px),linear-gradient(90deg,#92ebff09 1px,transparent 1px),#102436;background-size:auto,32px 32px,32px 32px,auto}
+#win:before{content:"";position:absolute;top:0;bottom:0;left:0;width:1px;background:var(--mint);box-shadow:0 0 13px #7dfbdd}
+.pane strong{font-size:clamp(16px,2.3vw,23px);font-weight:550}
+.pane small{color:var(--dim);font-size:13px}
+.tag{position:absolute;left:18px;top:15px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.tag:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#688095;margin-right:8px}
+#stage[data-owner=mac] #mac .tag,#stage[data-owner=win] #win .tag{color:var(--mint)}
+#stage[data-owner=mac] #mac .tag:before,#stage[data-owner=win] #win .tag:before{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+#stage[data-owner=pause]{opacity:.66}
+#ring,.symbol{border:2px solid var(--mint);border-radius:100%;box-shadow:0 0 0 1px #0c2334,0 0 14px #68ffda68}
+#ring{position:absolute;top:50%;left:38%;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none}
+#ring:after{content:"";position:absolute;inset:6px;background:var(--mint);border-radius:50%}
+.symbol{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:7px}
+.controls{font-size:13px;color:var(--dim)}
+.controls input{width:clamp(95px,16vw,160px)}
+.controls output{min-width:52px}
+#status{font-weight:600;font-size:14px}
+.hint{font-size:13px;margin-top:12px}
+section{margin-top:31px;border-top:1px solid var(--line);padding-top:22px}
+section p{font-size:14px;margin:7px 0 17px}
+nav{gap:5px}
+.chart{background:#0e1d2c;border:1px solid var(--line);border-radius:14px;padding:15px 20px}
+.legend{font-size:13px;justify-content:space-between;color:var(--dim)}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;background:var(--c);border-radius:50%;margin-right:5px}
+svg{display:block;width:100%;height:205px;overflow:visible}
+#time{flex:1;min-width:90px}
+#stamp{min-width:65px;text-align:right}
+@media(max-width:640px){main{padding:18px 15px 36px}.tag{left:9px;font-size:11px}.pane small{font-size:11px}.chart{padding:12px}.controls{gap:7px}.legend{gap:6px}h2{font-size:20px}#stage{grid-template-columns:40% 60%}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="badge"><i class="logo"></i>镜桥 KVM　/　交接设计</span><span>离线演示 · 不控制任何设备</span></header>
+<h1>向左滑，回到 Mac</h1>
+<p>把鼠标移进右侧画面，再快速滑回左侧。试着在边缘慢慢来回移动，观察控制权和圆环的变化。</p>
+<div id="stage" data-owner="mac" aria-label="鼠标交接演示区域">
+  <div id="mac" class="pane"><span class="tag">本机</span><strong>Mac</strong><small>越线立即接手</small></div>
+  <div id="win" class="pane"><span class="tag">采集画面 · 模拟</span><strong>Windows 副屏</strong><small>向右进入 3 px 后接管</small></div>
+  <div id="ring" aria-hidden="true"></div>
+</div>
+<div class="row">
+  <div class="controls"><b id="status" role="status">Mac 控制中</b><span><i class="symbol"></i>Windows 光标</span><span id="remote">x = 0</span></div>
+  <div class="controls"><label for="delay">模拟视频延迟</label><input id="delay" type="range" min="0" max="200" step="5" value="75"><output for="delay" id="latency">75 ms</output><button id="pause">暂停演示</button></div>
+</div>
+<p class="hint">系统指针始终可见。向左越线时，模拟远端停在副屏 x = 0，圆环按所选延迟显示。按 <kbd>Esc</kbd> 暂停，点按钮继续。</p>
+<section>
+<div class="row"><h2>靠近左边缘时，哪里慢了？</h2><nav aria-label="图表范围"><button id="zoom" aria-pressed="true">放大最后 60 px</button><button id="full" aria-pressed="false">全程</button></nav></div>
+<p>三次实测中，程序将目标从 x = 576 跳到 x = 5。画面里的箭头进入左侧 60 像素后，又用了 <b>434～566 毫秒</b> 才首次到达 x = 6。这是自动定位测试。手动滑出后 Mac 恢复指针的耗时尚未测量。</p>
+<div class="chart">
+  <div class="legend" id="legend"></div>
+  <svg id="plot" role="img" aria-label="三轮自动定位实测，横轴为经过时间，纵轴为距左边缘的像素数"></svg>
+  <div class="controls"><label for="time">回看实测</label><input type="range" min="0" max="762" step="1" value="405" id="time"><output for="time" id="stamp"></output></div>
+</div>
+<p class="hint">纵轴为距左边缘的像素数，横轴为从目标改变到收到视频帧的时间（毫秒）。零点沿用初始位置。圆点表示采样，阶梯线沿用上一个样本。回看时各轮停在最后一次观测。</p>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=[[[0,576],[30,576],[62,416],[95,212],[129,212],[162,212],[196,58],[229,58],[262,58],[295,58],[330,39],[362,39],[397,39],[430,21],[464,21],[496,21],[530,12],[562,12],[597,12],[629,8],[663,8],[696,8],[729,8],[762,6]],[[0,576],[32,576],[65,396],[98,192],[131,192],[166,54],[198,54],[231,54],[265,54],[298,32],[331,32],[364,32],[398,16],[431,16],[465,16],[498,8],[530,8],[564,8],[600,6],[631,6]],[[0,576],[33,576],[65,396],[99,192],[133,192],[165,55],[199,55],[231,55],[266,55],[299,33],[332,33],[365,33],[399,16],[431,16],[464,16],[498,16],[532,8],[565,8],[599,8],[632,6],[666,6]]];
+const stage=$('stage'), win=$('win'), ring=$('ring'), delay=$('delay');
+let paused=false,active=false,queue=[],raf=0,prevX=0,prevY=.5;
+function show(x,y){
+  ring.style.left=(win.offsetLeft+x*win.offsetWidth)+'px';
+  ring.style.top=(y*stage.clientHeight)+'px';
+  $('remote').textContent='x = '+Math.round(x*1919);
+}
+function update(){
+  const now=performance.now();
+  let frame;
+  while(queue.length && queue[0].at<=now)frame=queue.shift();
+  if(frame)show(frame.x,frame.y);
+  raf=queue.length?requestAnimationFrame(update):0;
+}
+function display(x,y){
+  prevX=x;prevY=y;
+  queue.push({x,y,at:performance.now()+Number(delay.value)});
+  if(!raf)update();
+}
+function handoff(next){
+  active=next;
+  stage.dataset.owner=paused?'pause':next?'win':'mac';
+  $('status').textContent=paused?'演示已暂停':next?'Windows 控制中':'Mac 控制中';
+}
+function leave(left=false){
+  if(!active)return;
+  handoff(false);
+  if(left)display(0,prevY);
+}
+function ownerAt(x,owned,buttons,paused){
+  if(paused || x<0)return false;
+  return owned || (x>=3 && !buttons);
+}
+stage.addEventListener('pointermove',e=>{
+  if(paused)return;
+  const r=win.getBoundingClientRect(), x=e.clientX-r.left, y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  if(!ownerAt(x,active,e.buttons,paused)){if(active){prevY=y;leave(true)}return}
+  if(!active)handoff(true);
+  if(active)display(Math.min(1,x/r.width),y);
+});
+stage.addEventListener('pointerleave',e=>leave(e.clientX<win.getBoundingClientRect().left));
+stage.addEventListener('pointercancel',()=>leave());
+window.addEventListener('blur',()=>leave());
+function reset(){
+  queue=[];cancelAnimationFrame(raf);raf=0;
+  handoff(false);show(prevX,prevY);
+}
+function pause(value){
+  paused=value;reset();$('pause').textContent=paused?'继续演示':'暂停演示';
+}
+$('pause').onclick=()=>pause(!paused);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pause(true)});
+delay.oninput=()=>{$('latency').textContent=delay.value+' ms';reset()};
+const colors=['#78ebc7','#ffbd76','#a6b6ff'];
+let zoom=true;
+function chart(){
+ const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,t=+$('time').value;
+ const max=zoom?60:600, X=v=>35+(w-49)*v/800, Y=v=>h-27-(h-41)*v/max;
+ let s='';
+ function line(x,y,u,v,color,dash=''){s+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'}
+ function label(x,y,v,align='end'){s+='<text x="'+x+'" y="'+y+'" fill="#a5b6c9" font-size="11" text-anchor="'+align+'">'+v+'</text>'}
+ for(let v=0;v<=max;v+=max/4){line(X(0),Y(v),X(800),Y(v),'#293e51');label(28,Y(v)+4,v)}
+ for(let v=0;v<=800;v+=w<480?200:100)label(X(v),h-5,v,'middle');
+ line(X(0),Y(5),X(800),Y(5),'#789182','4 4');
+ line(X(t),11,X(t),Y(0),'#d3e9eb','3 3');
+ $('legend').innerHTML=data.map((run,i)=>{
+   const pts=run.filter(a=>a[1]<=max), c=colors[i];
+   const last=run.filter(a=>a[0]<=t).pop();
+   let d='';
+   pts.forEach(([a,b],j)=>{
+     d+=(j?'H'+X(a)+'V':'M'+X(a)+' ')+Y(b);
+     s+='<circle cx="'+X(a)+'" cy="'+Y(b)+'" r="2.3" fill="'+c+'"/>';
+   });
+   s+='<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="1.8"/>';
+   if(last[1]<=max)s+='<circle cx="'+X(Math.min(t,run.at(-1)[0]))+'" cy="'+Y(last[1])+'" r="4.2" fill="'+c+'" stroke="#09131f"/>';
+   return '<span style="--c:'+c+'">第 '+(i+1)+' 轮　'+last[1]+' px</span>';
+ }).join('');
+ svg.innerHTML=s;$('stamp').textContent=t+' ms';
+}
+function range(value){
+ zoom=value;$('zoom').setAttribute('aria-pressed',value);$('full').setAttribute('aria-pressed',!value);chart()
+}
+$('zoom').onclick=()=>range(true);$('full').onclick=()=>range(false);$('time').oninput=chart;
+window.addEventListener('resize',()=>{reset();chart()});
+reset();chart();
+</script>
+</body>
+</html>

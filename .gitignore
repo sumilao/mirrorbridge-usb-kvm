@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+*.app/
+*.xcuserstate
+xcuserdata/
+Backups/
+__pycache__/
+.venv/
+Releases/
+/Windows/JingQiao.exe
