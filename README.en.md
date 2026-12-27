@@ -6,9 +6,11 @@ Move the pointer into the preview to control the other computer. Move it out or 
 
 [简体中文](README.md) · [Cross-platform guide in Chinese](Multi/README.md) · [Native Mac guide in Chinese](Docs/macOS.md)
 
-![MirrorBridge demo showing the pointer entering the preview, text appearing in a note on the simulated desktop and control returning to the local computer.](Docs/assets/demo-zh.gif)
+[![MirrorBridge demo showing the pointer entering the preview, text appearing in a note on the simulated desktop and control returning to the local computer.](Docs/assets/demo-zh.gif)](https://www.bilibili.com/video/BV1Hw2VzGEqt/)
 
-**Simulated desktop** · Click **允许控制** (Enable control), then move into the preview. Move out or press **Esc** to release. [Full HD cover](Docs/assets/cover-zh.png)
+**Simulated desktop** · Click **允许控制** (Enable control), then move into the preview. Move out or press **Esc** to release.
+
+[Watch the 26-second demo on Bilibili (Chinese)](https://www.bilibili.com/video/BV1Hw2VzGEqt/) · [Full HD cover](Docs/assets/cover-zh.png)
 
 ## Hardware
 

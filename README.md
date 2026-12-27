@@ -10,9 +10,11 @@ Cross-platform USB KVM console for macOS, Windows and Linux. Control another com
 
 [English](README.en.md) · [多端版指南](Multi/README.md) · [Mac 原生版手册](Docs/macOS.md) · [采集卡实测](Docs/采集卡实测.md)
 
-![镜桥 KVM 操作演示。鼠标移入预览窗口，在模拟桌面的便笺中输入文字，再返回本机。](Docs/assets/demo-zh.gif)
+[![镜桥 KVM 操作演示。鼠标移入预览窗口，在模拟桌面的便笺中输入文字，再返回本机。](Docs/assets/demo-zh.gif)](https://www.bilibili.com/video/BV1Hw2VzGEqt/)
 
-**模拟桌面演示** · 点「允许控制」后，移入画面接管，移出或按 **Esc** 释放。 [查看高清封面（1920 × 1080）](Docs/assets/cover-zh.png)
+**模拟桌面演示** · 点「允许控制」后，移入画面接管，移出或按 **Esc** 释放。
+
+[在 B 站观看 26 秒完整演示](https://www.bilibili.com/video/BV1Hw2VzGEqt/) · [查看高清封面（1920 × 1080）](Docs/assets/cover-zh.png)
 
 ## 需要准备什么
 
