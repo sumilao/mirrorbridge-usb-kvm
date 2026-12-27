@@ -10,7 +10,9 @@ Cross-platform USB KVM console for macOS, Windows and Linux. Control another com
 
 [English](README.en.md) · [多端版指南](Multi/README.md) · [Mac 原生版手册](Docs/macOS.md) · [采集卡实测](Docs/采集卡实测.md)
 
-![接线示意图。被控电脑的画面经 HDMI 采集卡传回主控电脑，键鼠输入经 CH343 和 CH9329 键鼠线送到被控电脑。](Docs/assets/connection.png)
+![镜桥 KVM 操作演示。鼠标移入预览窗口，在模拟桌面的便笺中输入文字，再返回本机。](Docs/assets/demo-zh.gif)
+
+**模拟桌面演示** · 点「允许控制」后，移入画面接管，移出或按 **Esc** 释放。 [查看高清封面（1920 × 1080）](Docs/assets/cover-zh.png)
 
 ## 需要准备什么
 
@@ -22,6 +24,8 @@ Cross-platform USB KVM console for macOS, Windows and Linux. Control another com
 | CH343 + CH9329F 双 USB 键鼠线 | CH343 串口端接主控电脑，CH9329F 键鼠端接被控电脑 | 让被控电脑把操作识别为 USB 键盘和鼠标输入 |
 
 普通 USB 数据线没有键鼠转换功能。测试线的波特率是 **57600**，其他线材请按实际配置选择。
+
+![接线示意图。被控电脑的画面经 HDMI 采集卡传回主控电脑，键鼠输入经 CH343 和 CH9329 键鼠线送到被控电脑。](Docs/assets/connection.png)
 
 ## 选哪个版本
 

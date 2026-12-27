@@ -6,7 +6,9 @@ Move the pointer into the preview to control the other computer. Move it out or 
 
 [简体中文](README.md) · [Cross-platform guide in Chinese](Multi/README.md) · [Native Mac guide in Chinese](Docs/macOS.md)
 
-![Video travels from the target computer through an HDMI capture card to the controller. Keyboard and mouse input travels in the opposite direction over a CH343 and CH9329 USB HID cable.](Docs/assets/connection-en.png)
+![MirrorBridge demo showing the pointer entering the preview, text appearing in a note on the simulated desktop and control returning to the local computer.](Docs/assets/demo-zh.gif)
+
+**Simulated desktop** · Click **允许控制** (Enable control), then move into the preview. Move out or press **Esc** to release. [Full HD cover](Docs/assets/cover-zh.png)
 
 ## Hardware
 
@@ -18,6 +20,8 @@ Each setup connects one controller to one target. Basic hardware control works w
 | CH343 + CH9329F USB keyboard and mouse cable | CH343 serial end → controller, CH9329F HID end → target |
 
 A standard USB data cable cannot emulate a keyboard and mouse. Set the serial speed to match your cable. The test unit uses **57600 bps**.
+
+![Video travels from the target computer through an HDMI capture card to the controller. Keyboard and mouse input travels in the opposite direction over a CH343 and CH9329 USB HID cable.](Docs/assets/connection-en.png)
 
 ## Choose a build
 
